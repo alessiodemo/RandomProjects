@@ -3,6 +3,7 @@ package greetings
 import (
 	"errors"
 	"fmt"
+	"math/rand"
 )
 
 //Function that handles errors
@@ -12,4 +13,24 @@ func Hello(name string) (string, error) {
 	}
 	message := fmt.Sprintf("Hello, %v. Welcome!", name)
 	return message, nil
+}
+
+// randomFormat returns one of a set of greeting messages. The returned
+// message is selected at random.
+func RandomFormat(name string) (string,error) {
+
+	if name == "" {
+		return "", errors.New("empty name")
+	}
+	// A slice of message formats.
+	formats  := []string {
+		"Hi, %v. Welcome!",
+        "Great to see you, %v!",
+        "Hail, %v! Well met!",
+	}
+	// Return a randomly selected message format by specifying
+    // a random index for the slice of formats.
+	format := formats[rand.Intn(len(formats))]
+
+	return fmt.Sprintf(format, name), nil
 }
