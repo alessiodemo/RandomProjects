@@ -11,7 +11,8 @@ func Hello(name string) (string, error) {
 	if name == "" {
 		return "", errors.New("empty name")
 	}
-	message := fmt.Sprintf("Hello, %v. Welcome!", name)
+	//message := fmt.Sprintf("Hello, %v. Welcome!", name)
+	message := fmt.Sprint(RandomFormat())
 	return message, nil
 }
 
