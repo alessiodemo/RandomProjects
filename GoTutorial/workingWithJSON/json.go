@@ -2,7 +2,8 @@ package main
 
 import (
 	"bytes"
-	"encoding/json"
+	json "encoding/json/v2"
+	"encoding/json/jsontext"
 	"fmt"
 	"time"
 )
@@ -18,6 +19,38 @@ type FamilyMember struct {
 	Age     int
 	Parents []string
 }
+
+type Versions struct {
+	Major, Minor, Patch int64
+}
+
+type MarshalerTo interface {
+	MarshalJSONTo(*jsontext.Encoder) error
+}
+
+type UnmarshalerFrom interface {
+	UnmarshalJSONFrom(*jsontext.Decoder) error
+}
+
+
+func (v Versions) MarshalJSONTo(enc *jsontext.Encoder) error {
+	return json.MarshalEncode(enc, fmt.Sprintf("%d.%d.%d", v.Major, v.Minor, v.Patch))
+}
+
+func (v *Versions) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
+	if k := dec.PeekKind(); k != jsontext.KindString {
+		return &json.SemanticError{JSONKind: k}
+	}
+
+	var s string
+	if err := json.UnmarshalDecode(dec, &s); err != nil {
+		return err
+	}
+	
+	_, err := fmt.Sscanf(s, "%d.%d.%d", &v.Major, &v.Minor, &v.Patch)
+	return err
+}
+
 
 func main() {
 	message := Message{"Alice", "Hello", time.Date(2011, 1, 25, 23, 0, 0, 0, time.UTC)}
@@ -88,4 +121,12 @@ func main() {
 		return
 	}
 	fmt.Printf("Family member: %+v\n", familyMember)
+
+	v := Versions{1, 2, 3}
+	b, err = json.Marshal(v)
+	if err != nil {
+		fmt.Println("error in Marshal process:", err)
+		return
+	}
+	fmt.Printf("Versions data: %s\n",string(b))
 }
